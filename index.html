@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NimbusERP – Enterprise Resource Console</title>
+<style>
+:root{--bg:#eef1f5;--sf:#fff;--tx:#1d2d3e;--mu:#6a7a8c;--br:#c9d3de;--sh:#0b2a4a;--ac:#0a6ed1;--er:#bb0000;--ok:#107e3e;--wn:#e9730c}
+*{box-sizing:border-box}body{margin:0;font:13px/1.4 "Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--tx)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:1px solid var(--ac);background:var(--sf);color:var(--ac);padding:5px 12px;border-radius:4px}
+button.p{background:var(--ac);color:#fff}button.d{border-color:var(--er);color:var(--er)}button:disabled{opacity:.4;cursor:not-allowed}
+input,select,textarea{border:1px solid var(--br);border-radius:4px;padding:5px 7px;background:#fff;width:100%}
+input.bad,select.bad{border-color:var(--er);background:#fff4f4}
+label{display:block;font-size:11px;color:var(--mu);margin:8px 0 2px}
+#login{max-width:340px;margin:12vh auto;background:var(--sf);padding:26px;border:1px solid var(--br);border-radius:6px}
+#shell{display:none;height:100vh;grid-template-rows:44px 1fr}
+#top{background:var(--sh);color:#fff;display:flex;align-items:center;gap:10px;padding:0 12px}
+#top b{letter-spacing:.5px}#tc{width:190px;background:#17426f;color:#fff;border-color:#2c5f94}
+#top .sp{flex:1}#top button{background:transparent;color:#fff;border-color:#2c5f94}
+#body{display:grid;grid-template-columns:250px 1fr;min-height:0}
+#side{background:#fff;border-right:1px solid var(--br);overflow:auto;padding:8px}
+.grp{font-weight:600;padding:7px 6px;cursor:pointer;border-radius:4px}.grp:hover{background:#eef4fb}
+.grp::before{content:"▸ "}.grp.o::before{content:"▾ "}
+.its{display:none;margin-left:14px}.grp.o+.its{display:block}
+.it{padding:5px 8px;cursor:pointer;border-radius:4px;color:#33475b}.it:hover,.it.on{background:#dcebfa;color:var(--ac)}
+.it small{color:var(--mu);margin-right:6px;font-family:monospace}
+#main{overflow:auto;padding:16px 22px}
+#crumb{color:var(--mu);font-size:11px;margin-bottom:6px}
+h1{font-size:20px;margin:0 0 12px;font-weight:600}
+.card{background:var(--sf);border:1px solid var(--br);border-radius:6px;padding:14px;margin-bottom:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.tile{background:#fff;border:1px solid var(--br);border-radius:8px;padding:14px;cursor:pointer;min-height:96px}
+.tile:hover{border-color:var(--ac)}.tile h3{margin:0 0 4px;font-size:13px}.tile .n{font-size:26px;color:var(--ac);font-weight:300}
+.tabs{display:flex;border-bottom:2px solid var(--br);margin-bottom:12px;flex-wrap:wrap}
+.tab{padding:7px 14px;cursor:pointer;color:var(--mu)}.tab.on{color:var(--ac);border-bottom:2px solid var(--ac);margin-bottom:-2px;font-weight:600}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 16px}
+table{width:100%;border-collapse:collapse;background:#fff}th,td{border-bottom:1px solid #e3e9ef;padding:6px 8px;text-align:left}
+th{background:#f5f7fa;font-size:11px;color:var(--mu);white-space:nowrap}
+.bar{display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap}.bar .sp{flex:1}
+.st{padding:2px 8px;border-radius:10px;font-size:11px;color:#fff}.st.A{background:var(--ok)}.st.P{background:var(--wn)}.st.R{background:var(--er)}.st.B{background:#6a7a8c}
+#msg{padding:8px 12px;border-radius:4px;margin-bottom:10px;display:none}
+#msg.e{display:block;background:#ffeaea;border:1px solid var(--er);color:var(--er)}#msg.s{display:block;background:#e6f6ec;border:1px solid var(--ok);color:var(--ok)}
+.ov{position:fixed;inset:0;background:#0007;display:flex;align-items:center;justify-content:center;z-index:50}
+.mod{background:#fff;border-radius:8px;padding:20px;width:440px;max-width:92vw}.mod h2{margin:0 0 8px;font-size:16px}
+.acc{border:1px solid var(--br);border-radius:6px;margin-bottom:8px;background:#fff}
+.acc>.h{padding:9px 12px;cursor:pointer;font-weight:600;background:#f5f7fa}.acc>.b{display:none;padding:6px 12px 12px}.acc.o>.b{display:block}
+.row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #eef1f5}
+.sw{width:38px;height:20px;border-radius:10px;background:#b8c4d0;position:relative;cursor:pointer;display:inline-block}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}
+.sw.on{background:var(--ok)}.sw.on::after{left:20px}
+.menu{position:absolute;background:#fff;border:1px solid var(--br);border-radius:4px;box-shadow:0 4px 14px #0003;z-index:20;min-width:190px}
+.menu div{padding:7px 12px;cursor:pointer}.menu div:hover{background:#eef4fb}
+.steps{display:flex;gap:6px;margin-bottom:14px}.steps span{flex:1;padding:6px;background:#e3e9ef;text-align:center;border-radius:4px;font-size:11px}.steps .on{background:var(--ac);color:#fff}
+.v{display:flex;gap:16px}.v .tabs{flex-direction:column;border:0;border-right:2px solid var(--br);min-width:150px}.v .tab.on{margin:0;border:0;background:#eaf2fb}
+@media(max-width:800px){#body{grid-template-columns:1fr}#side{display:none}.g2,.g3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <h2 style="margin-top:0">NimbusERP</h2>
+  <div style="color:var(--mu)">Enterprise Resource Console · Release 7.58</div>
+  <label for="lg-client">Client</label><input id="lg-client" value="100" maxlength="3">
+  <label for="lg-user">User</label><input id="lg-user" placeholder="e.g. TRAINEE01">
+  <label for="lg-pass">Password</label><input id="lg-pass" type="password">
+  <label for="lg-lang">Language</label><select id="lg-lang"><option>EN</option><option>DE</option><option>FR</option></select>
+  <p id="lg-err" style="color:var(--er);min-height:16px"></p>
+  <button class="p" id="lg-btn" style="width:100%">Log on</button>
+  <p style="color:var(--mu);font-size:11px">Practice app: any user and password work.</p>
+</div>
+
+<div id="shell">
+  <div id="top">
+    <b>NimbusERP</b>
+    <input id="tc" placeholder="Command field (tcode)">
+    <button id="tc-go">▶</button>
+    <span class="sp"></span>
+    <span id="usr"></span>
+    <button id="avatar">⚙ Me</button>
+  </div>
+  <div id="body">
+    <div id="side"></div>
+    <div id="main"><div id="crumb"></div><div id="msg"></div><div id="view"></div></div>
+  </div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let logged=false,user="";
+const NAV=[
+ ["Procurement",[["ME21N","Create Purchase Order","po-create"],["ZPOL","Purchase Order List","po-list"],["ME29N","Release Purchase Orders","approve"],["XK01","Create Vendor Master","vendor"]]],
+ ["Finance",[["FBL1N","Vendor Line Items","report"]]],
+ ["Administration",[["SU3","Maintain User Parameters","settings"]]]
+];
+const NAMES={home:"Launchpad"};NAV.forEach(g=>g[1].forEach(i=>NAMES[i[2]]=i[1]));
+const TC={};NAV.forEach(g=>g[1].forEach(i=>TC[i[0]]=i[2]));
+let POS=[
+ {id:"4500001",v:"Acme Metals GmbH",c:"1000",t:12400,s:"P"},{id:"4500002",v:"Globex Logistics",c:"1000",t:3200,s:"A"},
+ {id:"4500003",v:"Initech Supplies",c:"2000",t:88950,s:"P"},{id:"4500004",v:"Umbrella Chemicals",c:"2000",t:610,s:"R"},
+ {id:"4500005",v:"Acme Metals GmbH",c:"3000",t:45000,s:"B"},{id:"4500006",v:"Stark Components",c:"1000",t:21780,s:"P"}];
+const ST={A:"Approved",P:"Pending release",R:"Rejected",B:"Blocked"};
+const MAT=[["MAT-1001","Steel plate 5mm",42],["MAT-1002","Copper wire 100m",118],["MAT-2040","Hydraulic valve",260],["MAT-3300","Packaging film",19]];
+
+function msg(t,k){const m=$("#msg");m.className=k||"";m.textContent=t||"";if(!t)m.style.display="none";else m.style.display="block"}
+function modal(title,body,btns){
+  const o=document.createElement("div");o.className="ov";o.id="modal";
+  o.innerHTML=`<div class="mod"><h2 id="modal-title">${title}</h2><div id="modal-body">${body}</div><div class="bar"><span class="sp"></span>${btns.map((b,i)=>`<button id="mb-${i}" class="${b[1]||""}">${b[0]}</button>`).join("")}</div></div>`;
+  document.body.appendChild(o);
+  btns.forEach((b,i)=>$("#mb-"+i).onclick=()=>{if(!b[2]||b[2]()!==false)o.remove()});
+}
+function menu(anchor,items){
+  $$(".menu").forEach(m=>m.remove());
+  const m=document.createElement("div");m.className="menu";const r=anchor.getBoundingClientRect();
+  m.style.left=r.left+"px";m.style.top=r.bottom+2+"px";
+  items.forEach(i=>{const d=document.createElement("div");d.textContent=i[0];d.onclick=()=>{m.remove();i[1]()};m.appendChild(d)});
+  document.body.appendChild(m);
+}
+document.addEventListener("click",e=>{if(!e.target.closest(".menu")&&!e.target.dataset.menu)$$(".menu").forEach(m=>m.remove())});
+
+/* ---------- login ---------- */
+$("#lg-btn").onclick=()=>{
+  const u=$("#lg-user").value.trim();
+  if(!u||!$("#lg-pass").value){$("#lg-err").textContent="Enter user and password (error 00-014).";return}
+  logged=true;user=u.toUpperCase();$("#login").style.display="none";$("#shell").style.display="grid";$("#usr").textContent=user+" / Client "+$("#lg-client").value;
+  buildNav();route();
+};
+function buildNav(){
+  $("#side").innerHTML=`<div class="it" id="nav-home" data-r="home"><small>HOME</small>Launchpad</div>`+NAV.map((g,gi)=>
+   `<div class="grp ${gi==0?"o":""}" id="grp-${g[0].toLowerCase()}">${g[0]}</div><div class="its">${g[1].map(i=>`<div class="it" id="nav-${i[2]}" data-r="${i[2]}"><small>${i[0]}</small>${i[1]}</div>`).join("")}</div>`).join("");
+  $$(".grp").forEach(g=>g.onclick=()=>g.classList.toggle("o"));
+  $$(".it").forEach(i=>i.onclick=()=>location.hash=i.dataset.r);
+}
+$("#tc-go").onclick=runTc;$("#tc").onkeydown=e=>{if(e.key==="Enter")runTc()};
+function runTc(){const c=$("#tc").value.trim().toUpperCase();$("#tc").value="";
+  if(TC[c])location.hash=TC[c];else if(c==="HOME")location.hash="home";else msg("Transaction "+(c||"?")+" does not exist (error S1-204).","e")}
+$("#avatar").onclick=e=>{e.target.dataset.menu=1;menu(e.target,[["Personalise layout",()=>modal("Personalise","<label>Theme</label><select id='pz-theme'><option>Morning Horizon</option><option>Evening Horizon</option></select><label>Density</label><select id='pz-dens'><option>Cozy</option><option>Compact</option></select>",[["Cancel"],["Apply","p"]])],["System status",()=>modal("System status","Server: NBS-PRD-07<br>Kernel: 7.58 patch 312<br>DB: HDB 2.0",[["Close","p"]])],["Log off",()=>location.reload()]])};
+window.onhashchange=()=>logged&&route();
+
+/* ---------- router ---------- */
+const R={},I={};
+function route(){
+  const r=(location.hash.slice(1)||"home");const key=R[r]?r:"home";
+  msg("");$("#view").innerHTML=R[key]();$("#crumb").textContent="Home  ›  "+NAMES[key];
+  $$(".it").forEach(i=>i.classList.toggle("on",i.dataset.r===key));I[key]&&I[key]();
+}
+function tabs(ids,cb){$$("[data-tab]").forEach(t=>t.onclick=()=>{$$("[data-tab]").forEach(x=>x.classList.toggle("on",x===t));$$("[data-pane]").forEach(p=>p.style.display=p.dataset.pane===t.dataset.tab?"block":"none");cb&&cb(t.dataset.tab)})}
+
+/* ---------- home ---------- */
+R.home=()=>{const open=POS.filter(p=>p.s==="P").length;return `<h1>Launchpad</h1>
+<div class="tiles">
+ <div class="tile" id="tile-release" onclick="location.hash='approve'"><h3>My Inbox: POs to release</h3><div class="n">${open}</div><small>ME29N</small></div>
+ <div class="tile" id="tile-create" onclick="location.hash='po-create'"><h3>Create Purchase Order</h3><div class="n">＋</div><small>ME21N</small></div>
+ <div class="tile" id="tile-list" onclick="location.hash='po-list'"><h3>Purchase Order Overview</h3><div class="n">${POS.length}</div><small>ZPOL</small></div>
+ <div class="tile" id="tile-vendor" onclick="location.hash='vendor'"><h3>Vendor Master Onboarding</h3><div class="n">4 steps</div><small>XK01</small></div>
+ <div class="tile" id="tile-report" onclick="location.hash='report'"><h3>Open Vendor Items</h3><div class="n">€ 2.1M</div><small>FBL1N</small></div>
+ <div class="tile" id="tile-settings" onclick="location.hash='settings'"><h3>Own Data / Parameters</h3><div class="n">⚙</div><small>SU3</small></div>
+</div>
+<div class="card" style="margin-top:16px"><b>Tip of the day:</b> Type a transaction code such as <code>ME21N</code> into the command field at the top and press Enter.</div>`};
+
+/* ---------- create PO ---------- */
+let rows=[];
+R["po-create"]=()=>{rows=[{m:"",q:1,p:0}];return `<h1>Create Standard PO</h1>
+<div class="tabs"><div class="tab on" data-tab="hdr" id="tab-hdr">Header Data</div><div class="tab" data-tab="itm" id="tab-itm">Item Overview</div><div class="tab" data-tab="dlv" id="tab-dlv">Delivery / Invoice</div><div class="tab" data-tab="txt" id="tab-txt">Texts &amp; Attachments</div></div>
+<div class="card">
+<div data-pane="hdr"><div class="g3">
+ <div><label for="po-vendor">Supplier *</label><select id="po-vendor"><option value="">-- select --</option>${[...new Set(POS.map(p=>p.v))].map(v=>`<option>${v}</option>`).join("")}</select></div>
+ <div><label for="po-cc">Company Code *</label><input id="po-cc" maxlength="4" placeholder="4 digits"></div>
+ <div><label for="po-org">Purchasing Org *</label><select id="po-org"><option value="">--</option><option>PO01 – Central</option><option>PO02 – Plants EU</option></select></div>
+ <div><label for="po-grp">Purchasing Group</label><select id="po-grp"><option>001 Raw Materials</option><option>002 Services</option><option>003 Capex</option></select></div>
+ <div><label for="po-cur">Currency</label><select id="po-cur"><option>EUR</option><option>USD</option><option>INR</option></select></div>
+ <div><label for="po-date">Document Date</label><input id="po-date" type="date"></div>
+</div></div>
+<div data-pane="itm" style="display:none">
+ <div class="bar"><button id="itm-add">＋ Add item</button><button id="itm-del" class="d">Delete selected</button><span class="sp"></span><b>Net value: <span id="itm-total">0.00</span></b></div>
+ <table id="itm-table"><thead><tr><th></th><th>#</th><th>Material</th><th>Qty</th><th>Net price</th><th>Value</th></tr></thead><tbody></tbody></table>
+</div>
+<div data-pane="dlv" style="display:none"><div class="g2">
+ <div><label for="po-inco">Incoterms</label><select id="po-inco"><option>EXW</option><option>FCA</option><option>DAP</option><option>DDP</option></select></div>
+ <div><label for="po-pay">Payment Terms *</label><select id="po-pay"><option value="">--</option><option>ZB01 – 14d 3%</option><option>ZB30 – Net 30</option><option>ZB60 – Net 60</option></select></div>
+ <div><label for="po-del">Delivery Date</label><input id="po-del" type="date"></div>
+ <div><label for="po-gr">GR-based invoice verification</label><select id="po-gr"><option>No</option><option>Yes</option></select></div>
+</div></div>
+<div data-pane="txt" style="display:none"><label for="po-note">Header note</label><textarea id="po-note" rows="4"></textarea><label for="po-file">Attachment</label><input id="po-file" type="file"></div>
+</div>
+<div class="bar"><span class="sp"></span><button id="po-check">Check</button><button id="po-save" class="p">Save</button></div>`};
+I["po-create"]=()=>{tabs();drawRows();
+ $("#itm-add").onclick=()=>{rows.push({m:"",q:1,p:0});drawRows()};
+ $("#itm-del").onclick=()=>{rows=rows.filter((r,i)=>!$$(".rsel")[i].checked);if(!rows.length)rows=[{m:"",q:1,p:0}];drawRows()};
+ $("#po-check").onclick=()=>validate(true);$("#po-save").onclick=()=>validate(false)};
+function drawRows(){
+ $("#itm-table tbody").innerHTML=rows.map((r,i)=>`<tr><td><input type="checkbox" class="rsel" style="width:auto"></td><td>${(i+1)*10}</td>
+ <td><select class="rm" data-i="${i}"><option value="">--</option>${MAT.map(m=>`<option value="${m[0]}" ${r.m===m[0]?"selected":""}>${m[0]} ${m[1]}</option>`).join("")}</select></td>
+ <td><input class="rq" data-i="${i}" type="number" min="1" value="${r.q}" style="width:80px"></td><td>${r.p.toFixed(2)}</td><td>${(r.p*r.q).toFixed(2)}</td></tr>`).join("");
+ $$(".rm").forEach(s=>s.onchange=()=>{const m=MAT.find(x=>x[0]===s.value);rows[s.dataset.i].m=s.value;rows[s.dataset.i].p=m?m[2]:0;drawRows()});
+ $$(".rq").forEach(s=>s.onchange=()=>{rows[s.dataset.i].q=+s.value||1;drawRows()});
+ $("#itm-total").textContent=rows.reduce((a,r)=>a+r.p*r.q,0).toFixed(2)}
+function validate(only){
+ const errs=[];const need=(id,ok,t)=>{const e=$(id);const bad=!ok;e.classList.toggle("bad",bad);if(bad)errs.push(t)};
+ need("#po-vendor",$("#po-vendor").value,"Supplier is required");need("#po-cc",/^\d{4}$/.test($("#po-cc").value),"Company code must be 4 digits");
+ need("#po-org",$("#po-org").value,"Purchasing org is required");need("#po-pay",$("#po-pay").value,"Payment terms missing on Delivery/Invoice tab");
+ if(!rows.some(r=>r.m))errs.push("At least one item with material is required");
+ if(errs.length){msg("Document has "+errs.length+" error(s): "+errs.join("; "),"e");return}
+ if(only){msg("Document check successful – no errors.","s");return}
+ const tot=rows.reduce((a,r)=>a+r.p*r.q,0),id=String(4500001+POS.length);
+ modal("Confirm save","Create PO for <b>"+$("#po-vendor").value+"</b> with net value <b>"+tot.toFixed(2)+" "+$("#po-cur").value+"</b>?"+(tot>10000?"<p style='color:var(--wn)'>Value exceeds 10,000 – release strategy R2 will apply.</p>":""),
+  [["Cancel"],["Save PO","p",()=>{POS.push({id,v:$("#po-vendor").value,c:$("#po-cc").value,t:tot,s:"P"});location.hash="po-list";setTimeout(()=>msg("Standard PO "+id+" created.","s"),50)}]])}
+
+/* ---------- PO list ---------- */
+R["po-list"]=()=>`<h1>Purchase Order Overview</h1>
+<div class="card"><div class="g3">
+ <div><label for="f-status">Status</label><select id="f-status"><option value="">All</option>${Object.entries(ST).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></div>
+ <div><label for="f-cc">Company Code</label><input id="f-cc"></div>
+ <div><label for="f-v">Supplier contains</label><input id="f-v"></div>
+</div><div class="bar"><button class="p" id="f-go">Go</button><button id="f-clr">Reset</button><span class="sp"></span><button id="f-act" data-menu="1">Actions ▾</button></div></div>
+<table id="po-table"><thead><tr><th></th><th>PO Number</th><th>Supplier</th><th>Co.Code</th><th>Net value</th><th>Status</th></tr></thead><tbody></tbody></table>`;
+I["po-list"]=()=>{const draw=()=>{const s=$("#f-status").value,c=$("#f-cc").value,v=$("#f-v").value.toLowerCase();
+  const d=POS.filter(p=>(!s||p.s===s)&&(!c||p.c===c)&&p.v.toLowerCase().includes(v));
+  $("#po-table tbody").innerHTML=d.length?d.map(p=>`<tr><td><input type="checkbox" class="psel" value="${p.id}" style="width:auto"></td><td><a href="#po-create">${p.id}</a></td><td>${p.v}</td><td>${p.c}</td><td>${p.t.toLocaleString()}</td><td><span class="st ${p.s}">${ST[p.s]}</span></td></tr>`).join(""):`<tr><td colspan=6>No purchase orders match your selection.</td></tr>`};
+ draw();$("#f-go").onclick=draw;$("#f-clr").onclick=()=>{["#f-status","#f-cc","#f-v"].forEach(i=>$(i).value="");draw()};
+ $("#f-act").onclick=e=>menu(e.target,[["Block selected",()=>mass("B")],["Reject selected",()=>mass("R")],["Export to spreadsheet",()=>msg("Export started (po_overview.xlsx)","s")]]);
+ function mass(s){const ids=$$(".psel:checked").map(x=>x.value);if(!ids.length)return msg("Select at least one row first (error M8-031).","e");POS.forEach(p=>{if(ids.includes(p.id))p.s=s});draw();msg(ids.length+" PO(s) updated.","s")}};
+
+/* ---------- approve ---------- */
+R.approve=()=>`<h1>Release Purchase Orders</h1><div class="card" id="rel-info">Release strategy <b>R2</b> applies to orders above 10,000. You are authorised as release code <b>02</b>.</div>
+<table id="rel-table"><thead><tr><th></th><th>PO</th><th>Supplier</th><th>Net value</th><th>Release code</th></tr></thead><tbody></tbody></table>
+<div class="bar"><span class="sp"></span><button id="rel-rej" class="d">Reject…</button><button id="rel-ok" class="p">Release</button></div>`;
+I.approve=()=>{const draw=()=>{const d=POS.filter(p=>p.s==="P");$("#rel-table tbody").innerHTML=d.length?d.map(p=>`<tr><td><input type="checkbox" class="rsl" value="${p.id}" style="width:auto"></td><td>${p.id}</td><td>${p.v}</td><td>${p.t.toLocaleString()}</td><td>${p.t>10000?"02":"01"}</td></tr>`).join(""):`<tr><td colspan=5>Nothing to release. Inbox is empty.</td></tr>`};draw();
+ const sel=()=>$$(".rsl:checked").map(x=>x.value);
+ $("#rel-ok").onclick=()=>{const s=sel();if(!s.length)return msg("Select a purchase order to release.","e");POS.forEach(p=>{if(s.includes(p.id))p.s="A"});draw();msg(s.length+" PO(s) released.","s")};
+ $("#rel-rej").onclick=()=>{const s=sel();if(!s.length)return msg("Select a purchase order to reject.","e");
+  modal("Reject PO","<label for='rej-reason'>Reason code *</label><select id='rej-reason'><option value=''>--</option><option>Z1 Price too high</option><option>Z2 Wrong supplier</option><option>Z3 Budget exhausted</option></select><label for='rej-c'>Comment</label><textarea id='rej-c' rows=3></textarea>",
+  [["Cancel"],["Reject","d",()=>{if(!$("#rej-reason").value){$("#rej-reason").classList.add("bad");return false}POS.forEach(p=>{if(s.includes(p.id))p.s="R"});draw();msg("Rejected with reason "+$("#rej-reason").value,"s")}]])}};
+
+/* ---------- vendor wizard ---------- */
+let vs=1;
+R.vendor=()=>{vs=1;return `<h1>Create Vendor Master</h1><div class="steps" id="vsteps"></div><div class="card" id="vbody"></div><div class="bar"><button id="v-back">Back</button><span class="sp"></span><button id="v-next" class="p">Next</button></div>`};
+const VP={1:`<div class="g2"><div><label for="v-name">Vendor name *</label><input id="v-name"></div><div><label for="v-grp">Account group *</label><select id="v-grp"><option value="">--</option><option>KRED – Standard</option><option>LIEF – One-time</option><option>ZINT – Intercompany</option></select></div><div><label for="v-tax">Tax number</label><input id="v-tax"></div><div><label for="v-cat">Category</label><select id="v-cat"><option>Goods</option><option>Services</option></select></div></div>`,
+2:`<div class="g2"><div><label for="v-st">Street</label><input id="v-st"></div><div><label for="v-city">City</label><input id="v-city"></div><div><label for="v-ctry">Country *</label><select id="v-ctry"><option value="">--</option><option>DE</option><option>US</option><option>IN</option></select></div><div><label for="v-zip">Postal code</label><input id="v-zip"></div></div>`,
+3:`<div class="g2"><div><label for="v-iban">IBAN *</label><input id="v-iban" placeholder="DE89 3704 ..."></div><div><label for="v-bank">Bank key</label><input id="v-bank"></div><div><label for="v-pm">Payment method</label><select id="v-pm"><option>T – Transfer</option><option>C – Cheque</option></select></div><div><label for="v-rec">Reconciliation account</label><input id="v-rec" value="160000"></div></div>`,
+4:`<p>Review your entries. Once saved, the vendor is locked for 24h pending dual-control approval.</p><label><input type="checkbox" id="v-conf" style="width:auto"> I confirm that all data is correct and sanctions screening is done *</label>`};
+I.vendor=()=>{const keep={};const draw=()=>{$("#vsteps").innerHTML=["General","Address","Bank","Review"].map((s,i)=>`<span class="${vs===i+1?"on":""}">${i+1}. ${s}</span>`).join("");$("#vbody").innerHTML=VP[vs];Object.entries(keep).forEach(([k,v])=>{const e=document.getElementById(k);if(e)e.value=v});$("#v-next").textContent=vs===4?"Save vendor":"Next";$("#v-back").disabled=vs===1};draw();
+ const snap=()=>$$("#vbody input,#vbody select").forEach(e=>keep[e.id]=e.value);
+ $("#v-back").onclick=()=>{snap();vs--;draw()};
+ $("#v-next").onclick=()=>{snap();const req={1:["v-name","v-grp"],2:["v-ctry"],3:["v-iban"]}[vs]||[];let bad=0;req.forEach(id=>{const e=$("#"+id);const b=!e.value;e.classList.toggle("bad",b);bad+=b});
+  if(bad)return msg("Fill all required fields on this step.","e");msg("");
+  if(vs===4){if(!$("#v-conf").checked)return msg("You must confirm the data.","e");const id="V"+Math.floor(Math.random()*90000+10000);return msg("Vendor "+id+" ("+keep["v-name"]+") created and sent for approval.","s")}
+  vs++;draw()}};
+
+/* ---------- report ---------- */
+R.report=()=>`<h1>Vendor Line Items</h1><div class="card"><div class="g3">
+ <div><label for="r-acc">Vendor account *</label><input id="r-acc" placeholder="e.g. 100234"></div>
+ <div><label for="r-cc">Company code *</label><input id="r-cc"></div>
+ <div><label for="r-var">Layout variant</label><select id="r-var"><option>/STANDARD</option><option>/AGING_30_60</option><option>/DISPUTED</option></select></div>
+ <div><label for="r-from">Posting date from</label><input id="r-from" type="date"></div><div><label for="r-to">to</label><input id="r-to" type="date"></div>
+ <div><label for="r-it">Item selection</label><select id="r-it"><option>Open items</option><option>Cleared items</option><option>All items</option></select></div></div>
+ <div class="bar"><button class="p" id="r-run">Execute (F8)</button></div></div><div id="r-out"></div>`;
+I.report=()=>{$("#r-run").onclick=()=>{if(!$("#r-acc").value||!$("#r-cc").value)return msg("Vendor account and company code are mandatory.","e");msg("");
+ $("#r-out").innerHTML=`<div class="bar"><b>${$("#r-var").value}</b><span class="sp"></span><button id="r-exp" data-menu="1">List ▾</button></div><table id="r-table"><thead><tr><th>Doc no.</th><th>Type</th><th>Posting date</th><th>Amount</th><th>Block</th></tr></thead><tbody>${[["1900012","RE","2026-10-02","4,200.00",""],["1900045","KR","2026-10-18","−1,150.00","A"],["1900078","RE","2026-11-03","9,870.50",""],["1900101","ZP","2026-11-29","−3,000.00","R"]].map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+ $("#r-exp").onclick=e=>menu(e.target,[["Export › Spreadsheet",()=>msg("Exported to spreadsheet.","s")],["Export › Local file (PDF)",()=>msg("PDF generated.","s")],["Send › Mail recipient",()=>msg("Mail dialog is not configured.","e")]])}};
+
+/* ---------- settings ---------- */
+R.settings=()=>`<h1>Maintain User Profile</h1><div class="card v"><div class="tabs"><div class="tab on" data-tab="a" id="st-addr">Address</div><div class="tab" data-tab="d" id="st-def">Defaults</div><div class="tab" data-tab="p" id="st-par">Parameters</div><div class="tab" data-tab="n" id="st-notif">Notifications</div></div>
+<div style="flex:1">
+<div data-pane="a"><div class="g2"><div><label for="s-fn">First name</label><input id="s-fn"></div><div><label for="s-ln">Last name</label><input id="s-ln"></div><div><label for="s-em">E-mail</label><input id="s-em"></div><div><label for="s-ph">Phone</label><input id="s-ph"></div></div></div>
+<div data-pane="d" style="display:none"><label for="s-df">Date format</label><select id="s-df"><option>DD.MM.YYYY</option><option>MM/DD/YYYY</option><option>YYYY-MM-DD</option></select><label for="s-dec">Decimal notation</label><select id="s-dec"><option>1.234.567,89</option><option>1,234,567.89</option></select><label for="s-tz">Time zone</label><select id="s-tz"><option>CET</option><option>IST</option><option>PST</option></select></div>
+<div data-pane="p" style="display:none">
+ <div class="acc o"><div class="h">Procurement parameters</div><div class="b"><label for="s-bukrs">BUK – Company code</label><input id="s-bukrs"><label for="s-ekorg">EKO – Purchasing org</label><input id="s-ekorg"></div></div>
+ <div class="acc"><div class="h" id="acc-fin">Finance parameters</div><div class="b"><label for="s-kos">KOS – Cost center</label><input id="s-kos"><label for="s-fik">FIK – Financial area</label><input id="s-fik"></div></div>
+ <div class="acc"><div class="h" id="acc-adv">Advanced (expert mode)</div><div class="b"><div class="row">Enable debug breakpoints <span class="sw" id="sw-debug"></span></div><div class="row">Skip release warnings <span class="sw" id="sw-skip"></span></div></div></div>
+</div>
+<div data-pane="n" style="display:none"><div class="row">E-mail on release request <span class="sw on" id="sw-mail"></span></div><div class="row">Daily digest <span class="sw" id="sw-digest"></span></div><div class="row">Push to mobile app <span class="sw" id="sw-push"></span></div></div>
+<div class="bar"><span class="sp"></span><button id="s-save" class="p">Save profile</button></div></div></div>`;
+I.settings=()=>{tabs();$$(".acc>.h").forEach(h=>h.onclick=()=>h.parentElement.classList.toggle("o"));$$(".sw").forEach(s=>s.onclick=()=>s.classList.toggle("on"));
+ $("#s-save").onclick=()=>{const em=$("#s-em").value;if(em&&!/^\S+@\S+\.\S+$/.test(em)){$("#s-em").classList.add("bad");return msg("E-mail address is not valid.","e")}msg("User profile saved.","s")}};
+
+if(location.hash)$("#lg-user").value="";
+</script>
+</body>
+</html>
